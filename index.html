@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今天中午吃什么</title>
+<meta name="description" content="不知道中午吃什么？外卖小哥骑车带你逛一条小吃街，停在哪家就吃哪家。">
+<meta property="og:title" content="今天中午吃什么"><meta property="og:description" content="外卖小哥骑车带你逛一条小吃街，停在哪家就吃哪家。">
+<link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="three.bundle.min.js"><link rel="preload" href="props.json" as="fetch" crossorigin><link rel="preload" href="signA.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="signB.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="signC.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:SignA;src:url(signA.woff2)}@font-face{font-family:SignB;src:url(signB.woff2)}@font-face{font-family:SignC;src:url(signC.woff2)}
+:root{color-scheme:dark;--ink:#f4eadb;--sub:#a9b0bd;--warm:#ffc27a;--panel:#141b26;--line:#ffffff1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:#0b1018;color:var(--ink);font:16px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}small{font-size:14px;color:var(--sub)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.main{min-height:54px;padding:0 34px;border-radius:12px;background:var(--warm);color:#2a1a0c;font-weight:700;font-size:18px;transition:background .2s}.main:hover{background:#ffd49c}
+.ghost{min-height:46px;padding:0 18px;border-radius:12px;background:#ffffff14;transition:background .2s;display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;white-space:nowrap}.ghost:hover{background:#ffffff26}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0}#cv{width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity 1.2s}#cv.on{opacity:1}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b101880,transparent 15%,transparent 70%,#0b1018c4 92%)}
+@media(max-aspect-ratio:1/1){#stage.f::after{background:linear-gradient(#0b101880,transparent 15%,transparent 50%,#0b1018b8 80%)}}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub)}
+.top{position:fixed;z-index:3;top:max(18px,env(safe-area-inset-top));left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.top>*{pointer-events:auto}h1{font:400 clamp(26px,3vw,36px)/1.2 SignC,"PingFang SC",sans-serif;text-shadow:0 2px 12px #0009}.top .ghost{background:#0b10186b}.top .ghost:hover{background:#0b1018a8}
+.ar{position:fixed;z-index:3;top:50%;width:54px;height:54px;margin-top:-27px;border-radius:50%;background:#0b10186b;font-size:26px;line-height:1;transition:background .2s,opacity .3s}.ar:hover{background:#0b1018a8}#pv{left:18px}#nx{right:18px}.ar.off{opacity:0;pointer-events:none}@media(max-width:700px){.ar{width:46px;height:46px}#pv{left:8px}#nx{right:8px}}
+</style>
+<main id="stage"><p id="load">正在开灯…</p><canvas id="cv" role="img" aria-label="一条小吃街，眼前是一家店"></canvas></main>
+<header class="top"><h1>今天中午吃什么</h1><button class="ghost" id="open">店铺和记录</button></header>
+<button class="ar" id="pv" aria-label="上一家">‹</button><button class="ar" id="nx" aria-label="下一家">›</button>
+<style>
+#dock{position:fixed;z-index:3;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:6px;padding:0 16px;transition:opacity .35s,transform .35s;pointer-events:none}#dock>*{pointer-events:auto}#dock.off{opacity:0;transform:translateY(16px)}#dock.off>*{pointer-events:none}
+#dock .main{min-width:190px;min-height:58px;border-radius:16px;font-size:21px}
+.bub{position:absolute;z-index:2;transform:translate(-50%,-100%);padding:9px 20px 10px;border-radius:22px;background:#fff8ea;color:#3a241a;font:400 clamp(22px,2.4vw,32px)/1.2 SignC,"PingFang SC",sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transform-origin:50% 100%}.bub::after{content:"";position:absolute;left:50%;top:100%;margin:-1px 0 0 -9px;border:9px solid #0000;border-top:12px solid #fff8ea;border-bottom:0}.bub.on{opacity:1;animation:bub .28s cubic-bezier(.3,1.5,.5,1)}@keyframes bub{from{transform:translate(-50%,-100%) scale(.4);opacity:0}}
+@keyframes tk1{from{transform:translateX(46px);opacity:.1}}#say.tk1{animation:tk1 .16s ease-out}
+#ln .pk{display:flex;gap:10px;flex-basis:100%;justify-content:center;margin:2px 0 4px}#ln .pk button{min-width:88px;color:#fff2dc;min-height:46px;padding:0 18px;border-radius:23px;background:#0b1018b0;font-size:16px;text-decoration:none;transition:background .2s,color .2s}#ln .pk button:hover,#ln .pk button:active{background:#fff2dc;color:#33231a}@media(max-width:400px){#ln .pk button{min-width:80px;padding:0 12px}}
+#say{font:400 clamp(34px,4.4vw,46px)/1.15 SignC,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;text-shadow:0 2px 14px #000c}
+.ln{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;color:#d3d7de;text-shadow:0 1px 6px #000a}.ln button{min-height:44px;padding:0 12px;border-radius:10px;white-space:nowrap}.ln button:hover{color:var(--warm)}.ln .w{color:var(--warm)}
+#fp{position:absolute;bottom:calc(100% + 6px);background:var(--panel);border-radius:18px;padding:14px 18px;box-shadow:0 18px 44px #000a;animation:in2 .2s}@keyframes in2{from{opacity:0;transform:translateY(8px)}}#fp>div{display:flex;align-items:center;gap:2px}#fp small{width:42px}#fp button{min-height:44px;padding:0 12px;border-radius:10px;color:var(--sub);white-space:nowrap}#fp button:hover{color:var(--ink)}#fp [aria-pressed=true]{color:var(--warm);font-weight:700}
+@media(max-width:480px){#fp{padding:10px 10px}#fp button{padding:0 9px;font-size:15px}#fp small{width:36px}}
+.rt{display:inline-flex;gap:6px}.rt button{min-height:44px;padding:0 14px;border-radius:10px;background:#ffffff14;white-space:nowrap}.rt [aria-pressed=true]{background:var(--warm);color:#2a1a0c;font-weight:700}
+</style>
+<div id="dock"><p id="say" hidden></p><button class="main" id="go">选一家</button><div class="ln" id="ln"></div><div id="fp" hidden><div><small>人均</small><span id="f-price" role="group" aria-label="人均"></span></div><div><small>距离</small><span id="f-dist" role="group" aria-label="距离"></span></div></div></div>
+<style>
+#card{position:fixed;z-index:5;right:max(6vw,30px);top:50%;width:372px;translate:0 -50%;rotate:1.2deg;color:#33231a;filter:drop-shadow(0 26px 30px #000a);--c:#b3271c}
+#card .tk{position:relative;background:linear-gradient(#e9dcc0,#fcf5e4 26px,#fbf3e0);padding:30px 28px 34px;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 0 90deg,#0000 0) 50% 100%/16px 8.5px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 0 90deg,#0000 0) 50% 100%/16px 8.5px repeat-x;animation:pr .75s cubic-bezier(.3,.7,.3,1) both}
+#card::before{content:"";position:absolute;z-index:1;left:-10px;right:-10px;top:-9px;height:18px;border-radius:9px;background:linear-gradient(#5a616d,#232933 60%,#12161d);box-shadow:inset 0 1px #8d95a3}
+@keyframes pr{from{clip-path:inset(0 0 100% 0);transform:translateY(-26px)}60%{transform:translateY(4px)}to{clip-path:inset(0);transform:none}}
+#card #back{position:absolute;right:8px;top:14px;width:44px;height:44px;font-size:26px;line-height:1;color:#8a7461;border-radius:10px}
+#card h2{color:var(--c);white-space:nowrap;text-align:center;line-height:1.2;font-weight:400;font-size:min(66px,calc(312px/var(--l,6)));margin:22px 0 4px}
+#card .full{text-align:center;font-size:17px;line-height:1.5;color:#5c4636;text-wrap:balance;margin-top:10px}
+#card .sum{display:flex;justify-content:center;align-items:baseline;gap:20px;margin:18px 0 22px;padding:14px 0;border-top:2px dashed #cdb994;border-bottom:2px dashed #cdb994;font-size:24px;font-weight:700}#card .sum a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:#cdb994;text-underline-offset:6px}
+#card .go2{display:block;width:100%;min-height:54px;border-radius:12px;background:var(--c);color:#fff;font-weight:700;font-size:19px;transition:filter .2s,transform .1s}#card .go2:hover{filter:brightness(1.12)}#card .go2:active{transform:scale(.98)}
+#card .alt{display:block;width:100%;min-height:46px;margin-top:6px;color:#6b5443;border-radius:10px}#card .alt:hover{background:#3a24120f}
+#seal{position:absolute;z-index:2;right:16px;bottom:34px;width:118px;height:118px;border:6px solid #c8261a;border-radius:50%;color:#c8261a;display:grid;place-items:center;font:400 46px/1 SignC,"PingFang SC",sans-serif;rotate:-16deg;pointer-events:none;box-shadow:inset 0 0 0 4px #fbf3e0,inset 0 0 0 6px #c8261a;background:#fbf3e0cc;animation:sl .32s cubic-bezier(.3,0,.4,1) both}@keyframes sl{from{transform:scale(2.6);opacity:0}70%{transform:scale(.92);opacity:1}to{transform:none}}#card.ok{animation:sk .28s .2s}@keyframes sk{30%{transform:translate(3px,4px)}65%{transform:translate(-2px,-1px)}}
+#card :focus-visible{outline-color:var(--c)}
+@media(max-aspect-ratio:1/1){#card{left:18px;right:18px;top:auto;bottom:max(18px,env(safe-area-inset-bottom));width:auto;translate:none;rotate:none}#card .tk{padding:24px 22px 18px}#card h2{margin:12px 34px 2px;font-size:min(56px,calc((100vw - 158px)/var(--l,6)))}#card .sum{margin:12px 0 14px;padding:10px 0;font-size:21px}#seal{bottom:26px;width:104px;height:104px;font-size:40px}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){#card .tk{padding:22px 26px 24px}#card h2{margin:4px 0 0}#card .sum{margin:10px 0 12px;padding:8px 0}#card .go2{min-height:48px}}
+</style>
+<section id="card" hidden aria-live="polite"><div class="tk"><button id="back" aria-label="返回">×</button><h2 id="c-n"></h2><p class="full" id="c-dish"></p><p class="sum"><span id="c-p"></span><a id="c-m" target="_blank" rel="noopener"></a></p><button class="go2" id="yes">就吃这家</button><button class="alt" id="re"></button></div><div id="seal" hidden>定了</div></section>
+<style>
+#side{position:fixed;z-index:8;inset:0 0 0 auto;width:min(460px,100%);background:var(--panel);padding:22px 24px 40px;overflow-y:auto;overscroll-behavior:contain;box-shadow:-30px 0 60px #0008;animation:sd .35s cubic-bezier(.2,.8,.2,1)}@keyframes sd{from{transform:translateX(60px);opacity:0}}
+#side .h{display:flex;justify-content:space-between;align-items:center;gap:10px}#side h2{font-size:21px;font-weight:700}#side section{margin-top:28px}
+#side li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}#side li span{flex:1;line-height:1.4}#side li small{display:block}#side li button{min-height:44px;padding:0 9px;color:var(--warm);white-space:nowrap}#side li.off span{opacity:.45;text-decoration:line-through}
+#hist li{flex-wrap:wrap}#hist .rt{flex-basis:100%}#side li .rt button{padding:0 14px;color:var(--ink)}#side li .rt [aria-pressed=true]{color:#2a1a0c}
+#form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#form label{font-size:14px;color:var(--sub)}#form input,#form select{display:block;width:100%;min-height:46px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:#0b1018;color:var(--ink);padding:6px 12px;font-size:16px}#form div{grid-column:1/-1;display:flex;gap:10px}#form .main{min-height:46px;font-size:16px}
+.n{font-size:14px;color:var(--sub);margin-top:14px}
+</style>
+<aside id="side" hidden aria-label="店铺和记录"><div class="h"><h2>最近吃过</h2><button class="ghost" id="close">关闭</button></div><p class="n" style="margin-top:4px">最近 3 次吃的店先歇一歇，不会被选到。打「好吃」的更容易被选中，打「不再来」的会去掉。</p><ul id="hist"></ul>
+<section><div class="h"><h2>附近 <span id="n"></span> 家店</h2><button class="ghost" id="add">加一家</button></div>
+<form id="form" hidden><label>店名<input id="s-name" required maxlength="24"></label><label>类型<select id="s-cat"></select></label><label style="grid-column:1/-1">卖什么（可不填）<input id="s-dish" maxlength="30"></label><label>人均（元）<input id="s-price" type="number" min="1" max="999" required></label><label>距离（米）<input id="s-dist" type="number" min="1" max="9999" required></label><div><button class="main">保存</button><button type="button" class="ghost" id="cancel">取消</button></div></form>
+<ul id="all"></ul></section>
+<p class="n">店铺来自高德地图，2026 年 12 月 29 日查的。距离是到公司的直线距离，人均仅供参考，是否营业以店里为准。3D 道具来自 KayKit。</p><p class="n" id="warn">吃过的记录和改过的店只保存在这台设备的浏览器里。</p></aside>
+<script type="module">
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// id|全名|招牌|米|人均|类型|菜
+const BASE=`a1|汉堡王（汉峪金谷餐厅）|汉堡王|768|27|汉堡|王道嫩香鸡腿
+a2|超意兴快餐（鲁邦奥林逸城店）|超意兴奥林店|879|14|米饭|把子肉、土豆丝、茄子
+a3|海底捞火锅（汉峪金谷店）|海底捞|295|120|火锅|牛肉
+a4|华莱士（汉峪金谷店）|华莱士|650|18|汉堡|炸鸡
+a5|家和渔村（汉峪金谷店）|家和渔村|429|124|炒菜|大鲅鱼水饺
+a6|新海渔港（汉峪金谷店）|新海渔港|448|151|炒菜|海肠捞饭
+a7|超意兴把子肉（舜泰广场店）|超意兴把子肉|767|15|米饭|把子肉、土豆丝
+a8|麦当劳（汉峪金谷餐厅）|麦当劳|959|19|汉堡|麦辣三件套
+a9|齐状元（汉峪金融商务中心店）|齐状元|877|30|饼和包子|皮蛋瘦肉粥、肉饼
+b1|高家小院铁锅炖大鹅（汉峪金谷店）|高家小院铁锅炖|647|50|火锅|铁锅炖大鹅
+b2|德克士（汉峪光年店）|德克士|778|28|汉堡|
+b3|香望鱼江湖·板烧鱼（云泉中心店）|香望鱼江湖|113|50|鱼|板烧鱼
+b4|包子客牛肉汤包（汉峪光年店）|包子客光年店|776|10|饼和包子|牛肉汤包、卤蛋
+b5|野有串烧烤（汉峪金谷店）|野有串烧烤|694|71|炒菜|肉串
+b6|赛百味（云泉中心店）|赛百味|119|25|汉堡|三明治
+b7|李先生牛肉面大王（椒山路店）|李先生牛肉面|820|27|面和粉|牛肉面
+b8|小谷姐姐麻辣拌·麻辣烫（汉峪光年店）|小谷姐姐麻辣拌|684|23|麻辣烫|麻辣烫
+b9|四季五味 湖鲜 海鲜 鲁菜|四季五味|895|76|炒菜|烤鱼、辣炒蛤蜊
+c1|周大厨美食餐厅（舜泰广场1号楼店）|周大厨|128|12|米饭|
+c2|喜家德虾仁水饺（汉峪金谷店）|喜家德水饺|561|31|饺子|虾仁水饺、酸辣粉
+c3|天府国麻辣香锅（云泉中心店）|天府国香锅|161|38|麻辣烫|五花肉香锅
+c4|海满楼火锅（云泉中心店）|海满楼火锅|125|70|火锅|
+c5|九府羊鲜羊火锅（汉峪金谷店）|九府羊火锅|590|103|火锅|萝卜焖羊杂
+c6|二子烧烤美食广场（舜泰店）|二子美食广场|377|22|炒菜|羊肉
+c7|灶味儿21分小锅炖（济高龙园店）|灶味儿小锅炖|401|63|火锅|
+c8|鱼你在一起（舜泰万悦广场店）|鱼你在一起|556|40|鱼|黑鱼
+c9|醉拾记（汉峪金谷店）|醉拾记|913|69|炒菜|
+d1|曹啦啦生烫牛肉米线（云泉中心店）|曹啦啦米线|120|20|面和粉|鲜毛肚火锅米线
+d2|新疆可可托海餐厅|可可托海|671|33|米饭|
+d3|鲁蒙肉饼·糁汤（汉峪金谷店）|鲁蒙肉饼糁汤|690|23|饼和包子|肉饼
+d4|贵禾北京烤鸭（玖玺城店）|贵禾烤鸭|813|35|炒菜|北京烤鸭
+d5|包子客牛肉汤包（汉峪金谷店）|包子客金谷店|813|13|饼和包子|牛肉汤包
+d6|穆耕老党家牛肉烧饼（汉峪金谷店）|老党家牛肉烧饼|633|18|饼和包子|牛肉烧饼
+d7|三汁螺老婆爱吃螺蛳粉（汉峪光年店）|三汁螺螺蛳粉|681|16|面和粉|螺蛳粉
+d8|包子客牛肉汤包（舜泰广场店）|包子客舜泰店|486|10|饼和包子|牛肉汤包
+d9|伊兰宴兰州牛肉面|伊兰宴牛肉面|163|18|面和粉|兰州牛肉面
+e1|百吉牛火牛肉火烧羊汤|百吉牛肉火烧|830|18|饼和包子|牛肉火烧
+e2|小谭家的面|小谭家的面|475|15|面和粉|招牌肉酱拌面、肥肠汤面
+e3|时宴·鲁品|时宴鲁品|421|198|炒菜|萝卜煲牛腩
+e4|樽宴·台州菜·鲁菜|樽宴|715|145|炒菜|香煎东海带鱼
+e5|杨家厨房（汉峪金谷店）|杨家厨房|553|277|炒菜|`.split('\n').map(l=>{const[id,name,s,dist,price,cat,dish]=l.split('|');return{id,name,s,dist:+dist,price:+price,cat,dish}});
+const CATS=['米饭','面和粉','饼和包子','饺子','汉堡','火锅','麻辣烫','鱼','炒菜'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('s-cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+const short=s=>s.s||s.name;
+// 一句话说清卖什么。菜名来自高德，连锁店按公开的主打写；查不到招牌菜的就照实说
+const SELL={a1:'火烤牛肉汉堡，也有炸鸡和薯条',a2:'济南把子肉配米饭，加土豆丝、茄子',a3:'川味火锅，牛肉、鸡肉和各种涮菜',a4:'炸鸡和汉堡，招牌是整只全鸡',a5:'胶东海鲜，招牌大鲅鱼水饺、酱焖鲅鱼',a6:'海鲜和烤鸭，有海肠捞饭、石锅鱼头',a7:'济南把子肉配米饭，也有蛋炒饭',a8:'汉堡、麦辣鸡和薯条套餐',a9:'粥和肉饼，有皮蛋瘦肉粥',b1:'东北铁锅炖，招牌炖大鹅，适合几个人吃',b2:'脆皮炸鸡和汉堡',b3:'板烧鱼，一锅鱼鲜配米饭',b4:'牛肉汤包，可以加个卤蛋',b5:'烤肉串、烤肠，大排档口味',b6:'现做三明治，面包和配菜自己选',b7:'牛肉面',b8:'麻辣拌和麻辣烫',b9:'湖鲜、海鲜和鲁菜，有烤鱼、辣炒蛤蜊',c1:'平价中餐，高德上没写招牌菜',c2:'虾仁水饺，配酸辣粉',c3:'麻辣香锅，招牌香嫩五花肉锅',c4:'火锅，高德上没写招牌菜',c5:'鲜羊肉火锅，有萝卜焖羊杂',c6:'烧烤美食广场，羊肉为主',c7:'东北菜，小锅炖菜',c8:'酸菜鱼配米饭，用的黑鱼',c9:'中餐，高德上没写招牌菜',d1:'生烫牛肉米线，也有鲜毛肚火锅米线',d2:'新疆菜，高德上没写招牌菜',d3:'肉饼配糁汤',d4:'北京烤鸭',d5:'牛肉汤包',d6:'牛肉烧饼',d7:'螺蛳粉',d8:'牛肉汤包',d9:'兰州牛肉面',e1:'牛肉火烧配羊汤',e2:'招牌肉酱拌面、辣卤肥肠汤面',e3:'鲁菜，有萝卜煲牛腩、水晶石榴包',e4:'台州菜和鲁菜，有香煎东海带鱼',e5:'中餐，人均偏高，高德上没写招牌菜'};
+const blurb=s=>s.own?s.dish||s.cat:SELL[s.id]||s.dish||s.cat;
+let db=null,root='',over={},days={},sc=null,busy=false,cur=null,won=false,edit=null,now=[];
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+let day=today();
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('lunch.'+k));localStorage.setItem('lunch.'+k,JSON.stringify(v))}catch{return null}};
+const pref={'f-price':'40','f-dist':'1000',...ls('pref')},PILL={'f-price':[['20','20 元内'],['40','40 元内'],['80','80 元内'],['99999','不限']],'f-dist':[['300','300 米'],['600','600 米'],['1000','1 公里内']]};
+for(const k in PILL){$(k).innerHTML=PILL[k].map(([v,t])=>`<button data-v="${v}" aria-pressed="${pref[k]==v}">${t}</button>`).join('');$(k).onclick=e=>{const v=e.target.dataset.v;if(v&&!busy){pref[k]=v;ls('pref',pref);for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v==v);draw()}}}
+const shops=()=>{const m=new Map(BASE.map(s=>[s.id,s]));for(const[id,o]of Object.entries(over))if(o.name||m.has(id))m.set(id,{dish:'',...m.get(id),...o,id});return[...m.values()].sort((a,b)=>a.dist-b.dist)};
+const T=()=>({batch:0,skip:[],...days[day]});
+const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// 打分记在当天那条记录里；一家店以最近一次打分为准
+const RATE={good:'好吃',ok:'一般',no:'不再来'},GOOD=2;
+const rates=before=>{const m={};for(const d of Object.keys(days).sort())if(days[d].pick&&RATE[days[d].rate]&&(!before||d<before))m[days[d].pick]=days[d].rate;return m};
+const rateBtns=(d,cur)=>`<span class="rt" role="group" aria-label="打分">${Object.entries(RATE).map(([k,v])=>`<button data-day="${esc(d)}" data-rate="${k}" aria-pressed="${cur==k}">${v}</button>`).join('')}</span>`;
+function rate(d,k){const x=days[d],id=x?.pick;if(!id||busy)return;const was=x.rate,v=was==k?null:k;days[d]={...x,rate:v};
+  if(v=='no')save('shops',id,{...over[id],off:true});else if(was=='no'&&over[id]?.off)save('shops',id,{...over[id],off:false});save('days',d,days[d])}
+// 用日期排出当天逛街的顺序：同一天打开都一样，第二天自动换
+function table(){const t=T(),ate=new Set(Object.keys(days).filter(d=>d<day&&days[d].pick).sort().reverse().slice(0,3).map(d=>days[d].pick)),rt=rates(day),ok=shops().filter(s=>!s.off&&s.price<=+pref['f-price']&&s.dist<=+pref['f-dist']&&!t.skip.includes(s.id)),q=ok.filter(s=>!ate.has(s.id));
+  return(q.length?q:ok).map(s=>[-Math.log(1-rng(day+s.id))/(rt[s.id]=='good'?GOOD:1),s]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+const map=s=>'https://uri.amap.com/search?keyword='+encodeURIComponent(s.name)+'&city=370100',info=s=>`${s.dist} 米，人均 ${s.price} 元`;
+let key='',redo=false,fresh=true;
+function draw(){
+  if(busy)return;now=table();const k=JSON.stringify(now.map(s=>[s.id,short(s),s.dish,s.cat,s.price]));if(k!=key&&sc){key=k;const p=T().pick;sc.set(now.map(s=>({id:s.id,t:short(s),dish:s.dish,cat:s.cat,price:s.price,sig:short(s)+s.dish+s.cat+s.price})),fresh&&now.some(s=>s.id==p)?p:undefined);if(now.length)fresh=false}
+  if(cur&&!now.some(s=>s.id==cur.id))show(null);
+  
+  const by=id=>shops().find(s=>s.id==id),p=by(T().pick),ld=Object.keys(days).filter(d=>d<day&&by(days[d].pick)).sort().pop(),done=p&&!redo;
+  $('say').hidden=!done&&!!now.length;$('say').textContent=!now.length?'没有合适的店':done?`今天吃${short(p)}`:'';$('go').hidden=!!done;$('go').disabled=!now.length;
+  // 吃完才问好不好吃：定了四十分钟后，或者下次打开
+  const ask=done?(!T().rate&&Date.now()-(T().at||0)>24e5?day:null):!redo&&!p&&ld&&!days[ld].rate?ld:null,q=ask&&`${ask==day?'':`<span>上次的${esc(short(by(days[ask].pick)))}好吃吗？</span>`}<span class="pk" role="group" aria-label="好吃吗？">${Object.entries(RATE).map(([k,v])=>`<button data-day="${esc(ask)}" data-rate="${k}">${v}</button>`).join('')}</span>`,L=(k,o)=>PILL[k].find(x=>x[0]==pref[k])?.[1]||o,f=pref['f-price']=='99999'?L('f-dist'):L('f-price')+'，'+L('f-dist');
+  $('ln').innerHTML=done?(q||'')+'<button data-do="redo">再选一次</button>':q||`<button data-do="flt" aria-expanded="${!$('fp').hidden}">${esc(f)}，${now.length} 家</button>`;if(done)$('fp').hidden=true;lists();
+}
+function lists(){
+  const all=shops(),by=id=>all.find(s=>s.id==id),h=Object.keys(days).filter(d=>by(days[d].pick)).sort().reverse().slice(0,10);
+  $('hist').innerHTML=h.length?h.map(d=>`<li><span>${esc(short(by(days[d].pick)))}<small>${+d.slice(5,7)} 月 ${+d.slice(8)} 日</small></span><button data-del="${esc(d)}">删掉</button>${rateBtns(d,days[d].rate)}</li>`).join(''):'<li><span>还没有记录。选好后点「就吃这家」，就会记在这里。</span></li>';
+  $('n').textContent=all.filter(s=>!s.off).length;
+  const rt=rates();$('all').innerHTML=all.map(s=>`<li class="${s.off?'off':''}"><span>${esc(s.name)}<small>${esc(info(s))}${rt[s.id]?'，'+RATE[rt[s.id]]:''}</small></span><button data-edit="${esc(s.id)}">改</button><button data-off="${esc(s.id)}">${s.off?'恢复':'不要'}</button></li>`).join('');
+}
+const q={};
+function save(col,id,v){const m=col=='days'?days:over;m[id]=v;draw();ls(col,m);if(db){const k=root+col+'/'+id;q[k]=(q[k]||Promise.resolve()).then(()=>db.doc(k).set(v)).catch(()=>{$('warn').hidden=false})}}
+// 从店的招牌色里挑一个印在纸上看得清、又不发黑的
+function inkOf(l){const f=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),L=c=>f(c).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);return l.find(c=>/^#[0-9a-f]{6}$/i.test(c)&&(.9+.05)/(L(c)+.05)>=5&&Math.max(...f(c))-Math.min(...f(c))>45)||'#b3271c'}
+function show(s,w=false){cur=s;won=w;$('card').hidden=!s;for(const i of['pv','nx'])$(i).classList.toggle('off',!!s||now.length<2);$('dock').classList.toggle('off',!!s);$('dock').style.visibility=s?'hidden':'';$('stage').classList.toggle('f',!!s);if(!s){if(!busy)sc?.focus(false);return}
+  const lk=sc?.look(s.id),rt=rates()[s.id];$('card').classList.remove('ok');$('seal').hidden=true;$('card').style.setProperty('--c',inkOf(lk?.colors||[]));
+  $('c-n').textContent=short(s);$('c-n').style.fontFamily=`${lk?.font||'SignC'},"PingFang SC","Microsoft YaHei",sans-serif`;$('c-n').style.setProperty('--l',Math.max([...short(s)].length+.3,4.3));$('c-dish').textContent=blurb(s);$('c-p').textContent=`${s.price} 元`;$('c-m').textContent=`走 ${Math.max(1,Math.round(s.dist*1.3/75))} 分钟`;$('c-m').title='在高德地图里看';$('c-m').href=map(s);$('re').textContent=w?'再选一次':'今天不吃这家';$('yes').focus({preventScroll:true})}
+function pick(not){if(busy||!now.length)return;redo=true;$('fp').hidden=true;show(null);const rt=rates(),w=now.map(s=>s.id===not&&now.length>1?0:rt[s.id]=='good'?GOOD:1);let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<now.length-1&&(x-=w[i])>=0)i++;if(!w[i])i=w.findIndex(v=>v);const s=now[i];if(!sc)return show(s,true);busy=true;for(const i of['pv','nx'])$(i).classList.add('off');$('go').hidden=true;$('ln').innerHTML='';$('say').hidden=false;sc.run(s.id,()=>{busy=false;show(s,true);draw()});}
+function step(s,running){if(!s)return;if(running){const f=shops().find(a=>a.id==s.id),e=$('say');e.textContent=short(f);e.classList.remove('tk1');void e.offsetWidth;e.classList.add('tk1')}}
+$('pv').onclick=()=>busy||sc?.go(-1);$('nx').onclick=()=>busy||sc?.go(1);addEventListener('keydown',e=>{if(busy||cur||!$('side').hidden||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowLeft')sc?.go(-1);if(e.key=='ArrowRight')sc?.go(1)});
+$('go').onclick=()=>pick();$('back').onclick=()=>sealing||show(null);
+let sealing=false;
+$('yes').onclick=()=>{const s=cur;if(!s||sealing)return;sealing=true;$('seal').hidden=false;$('card').classList.add('ok');setTimeout(()=>{sealing=false;redo=false;show(null);save('days',day,{...T(),pick:s.id,at:Date.now(),rate:T().pick==s.id?T().rate||null:null})},calm?600:1150)};
+$('re').onclick=()=>{if(sealing)return;const s=cur;if(won)return pick(s.id);show(null);save('days',day,{...T(),skip:[...T().skip,s.id]})};
+$('ln').onclick=e=>{const{do:a,day:x,rate:k}=e.target.dataset;if(busy)return;if(k)return rate(x,k);if(a=='flt'){$('fp').hidden=!$('fp').hidden;e.target.setAttribute('aria-expanded',!$('fp').hidden)}if(a=='redo')pick(T().pick)};
+addEventListener('pointerdown',e=>{if(!$('fp').hidden&&!e.target.closest('#dock'))$('fp').hidden=true});
+$('open').onclick=()=>{$('side').hidden=false;$('close').focus()};$('close').onclick=()=>{$('side').hidden=true;$('open').focus()};
+addEventListener('keydown',e=>{if(e.key!='Escape'||busy)return;if(!$('side').hidden)$('close').click();else if(cur&&!sealing)show(null)});
+$('hist').onclick=e=>{const{del:d,day:x,rate:k}=e.target.dataset;if(k)rate(x,k);else if(d&&!busy)save('days',d,{...days[d],pick:null,rate:null})};
+const form=s=>{edit=s?.id||null;$('form').hidden=false;$('s-name').value=s?.name||'';$('s-price').value=s?.price||'';$('s-dist').value=s?.dist||'';$('s-cat').value=s?.cat||'米饭';$('s-dish').value=s?(s.own?s.dish:blurb(s)):'';$('s-name').focus()};
+$('add').onclick=()=>form();$('cancel').onclick=()=>$('form').hidden=true;
+$('all').onclick=e=>{if(busy)return;const{edit:x,off}=e.target.dataset;if(x)form(shops().find(s=>s.id==x));if(off){const s=shops().find(s=>s.id==off);save('shops',off,{...over[off],off:!s.off})}};
+$('form').onsubmit=e=>{e.preventDefault();if(busy)return;const id=edit||'u'+Date.now().toString(36),old=shops().find(s=>s.id==id),name=$('s-name').value.trim();if(!name)return;save('shops',id,{...over[id],name,s:old?.name==name?short(old):name.replace(/[（(].*/,''),price:+$('s-price').value,dist:+$('s-dist').value,cat:$('s-cat').value,...($('s-dish').value.trim()!=(old?blurb(old):'')?{dish:$('s-dish').value.trim(),own:1}:{})});$('form').hidden=true};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!=day&&!busy){day=today();redo=false;fresh=true;show(null);draw()}});
+const F=['s-name','s-price','s-dist','s-cat','s-dish'],hot=self.claude?.hot;
+hot?.snapshot?.(()=>({edit,side:!$('side').hidden,open:!$('form').hidden,f:F.map(i=>$(i).value)}));
+const boot=async d=>{if(d?.side)$('side').hidden=false;if(d?.open){form();edit=d.edit;F.forEach((i,k)=>$(i).value=d.f[k])}days=ls('days')||{};over=ls('shops')||{};draw();
+  try{await Promise.race([Promise.all(['SignA','SignB','SignC'].map(f=>document.fonts.load(`60px ${f}`,'吃'))),new Promise(r=>setTimeout(r,5000))]).catch(()=>{});
+    const m=await import('./scene.js');sc=await m.start($('cv'),{calm,onStep:step,onPick:s=>{if(busy)return;const f=s&&shops().find(a=>a.id==s.id);if(sealing)return;show(f||null);if(f)sc.focus(true)}});new ResizeObserver(()=>sc?.pad($('dock').offsetHeight+22)).observe($('dock'));key='';draw();$('load').hidden=true;$('cv').classList.add('on')}
+  catch(e){console.error(e);sc=null;$('load').textContent='这台设备打不开 3D 画面，不过下面照样能选。'}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+(async()=>{
+  try{const u=await self.claude?.use?.('user'),id=u&&await u.id(),d=id&&await self.claude.use('db');if(d){root='data/users/'+id+'/lists/';db=d}}catch{}
+  if(!db){$('warn').hidden=false;return}
+  const sub=(c,set)=>db.collection(root+c).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;const m={...(c=='days'?days:over)};s.docs.forEach(d=>m[d.id]={...d.data()});set(m);ls(c,m);draw()},()=>{$('warn').hidden=false});
+  sub('days',m=>days=m);sub('shops',m=>over=m);
+})();
+</script>
+</body>
+</html>
